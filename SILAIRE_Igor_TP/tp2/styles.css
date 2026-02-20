@@ -1,0 +1,125 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', Arial, sans-serif;
+    background: #121212; 
+    color: #e0e0e0; 
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: #1f1f1f; 
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); 
+    border-bottom: 1px solid #333; 
+}
+
+header section {
+    flex: 1;
+    text-align: center;
+}
+
+header #compteur {
+    text-align: left;
+    color: #00ffff; 
+    font-weight: bold;
+}
+
+header #titre {
+    color: #ffffff; 
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+header #user p {
+    text-align: right;
+    font-size: 0.9rem;
+}
+
+.container {
+    display: flex;
+    flex: 1;
+    gap: 10px;
+}
+
+nav {
+    width: 30%;
+    background: #1c1c1c; 
+    padding: 20px;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5); 
+    border-right: 1px solid #333; 
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+nav input {
+    width: 100%;
+    padding: 10px;
+    background: #2a2a2a;
+    border: none;
+    border-radius: 5px;
+    color: #e0e0e0;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+nav input:focus {
+    background: #333;
+    box-shadow: 0 0 10px #00ffff; 
+}
+
+#main {
+    width: 70%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.result-container {
+    background: #1c1c1c;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.result-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
+}
+
+.result-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #00ffff;
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    nav {
+        width: 100%;
+        border-right: none;
+    }
+
+    #main {
+        width: 100%;
+    }
+}

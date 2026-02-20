@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliothèque Virtuelle</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <section id="compteur">Nombre de visites : <span id="visites"></span></section>
+        <section id="titre">Bibliothèque Virtuelle</section>
+        <section id="user">
+            <p>Silaire Igor</p>
+            <p>Quitter</p>
+        </section>
+    </header>
+
+    <div class="container">
+        <nav>
+            <input type="text" id="rechercheAuteur" placeholder="Rechercher auteur" onkeyup="searchAuthor()" />
+            <input type="text" id="rechercheOuvrage" placeholder="Rechercher ouvrage" onkeyup="searchBook()" />
+            <input type="number" id="codeAuteur" placeholder="Code Auteur" onkeyup="searchBookByAuthor()" />
+            <div id="resultats_auteurs"></div>
+            <div id="resultats_ouvrages"></div>
+            <div id="resultats_ouvrages_auteur"></div>
+        </nav>
+
+        <section id="main">
+            <p>Bibliothèque.</p>
+            <div id="auteurs">Section auteurs</div>
+            <div id="ouvrages">Section ouvrages</div>
+        </section>
+    </div>
+
+    <script>
+        // Charger le compteur de visites
+        fetch('compteur.php')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('visites').textContent = data;
+            })
+            .catch(error => console.error("Erreur lors du chargement du compteur :", error));
+
+        // Fonction pour rechercher des auteurs
+        function searchAuthor() {
+            const recherche = document.getElementById('rechercheAuteur').value.trim();
+
+            if (recherche === "") {
+                document.getElementById('resultats_auteurs').innerHTML = ""; // Effacer les résultats
+                return; // Stopper la fonction ici
+            }
+
+            fetch(`recherche_auteur.php?recherche=${encodeURIComponent(recherche)}`)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('resultats_auteurs').innerHTML = data;
+                })
+                .catch(error => console.error("❌ Erreur lors de la recherche d'auteur :", error));
+        }
+
+
+        // Fonction pour rechercher des ouvrages (prévue pour le TP2)
+        function searchBook() {
+            const recherche = document.getElementById('rechercheOuvrage').value;
+
+            if (recherche.length > 0) {
+                fetch(`recherche_oeuvre.php?recherche=${encodeURIComponent(recherche)}`)
+                    .then(response => response.text())
+                    .then(data => {
+                        document.getElementById('resultats_ouvrages').innerHTML = data;
+                    })
+                    .catch(error => console.error("Erreur lors de la recherche d'ouvrage :", error));
+            } else {
+                document.getElementById('resultats_ouvrages').innerHTML = "<p>Entrez un mot-clé.</p>";
+            }
+        }
+
+        function searchBookByAuthor() {
+            const codeAuteur = document.getElementById('codeAuteur').value;
+
+            if (codeAuteur.length > 0) {
+                fetch(`recherche_ouvrage_auteur.php?code_auteur=${encodeURIComponent(codeAuteur)}`)
+                    .then(response => response.text())
+                    .then(data => {
+                        document.getElementById('resultats_ouvrages_auteur').innerHTML = data;
+                    })
+                    .catch(error => console.error("Erreur lors de la recherche d'ouvrages par auteur :", error));
+            } else {
+                document.getElementById('resultats_ouvrages_auteur').innerHTML = "<p>Entrez un code auteur.</p>";
+            }
+        }
+    </script>
+</body>
+</html>

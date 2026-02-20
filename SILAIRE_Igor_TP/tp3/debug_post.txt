@@ -1,0 +1,6 @@
+Array
+(
+    [code_client] => 12
+    [code_exemplaire] => 458
+)
+🆕 Ajout au panier effectué

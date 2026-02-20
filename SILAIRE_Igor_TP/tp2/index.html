@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliothèque </title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <section id="compteur">Nombre de visites : <span id="visites"></span></section>
+        <section id="titre">Bibliothèque Virtuelle</section>
+        <section id="user">
+            <p>Silaire Igor</p>
+            <p>Quitter</p>
+        </section>
+    </header>
+
+    <div class="container">
+        <nav>
+            <input type="text" id="rechercheAuteur" placeholder="Rechercher un auteur..." onkeyup="searchAuthor()" />
+            <input type="text" id="rechercheOuvrage" placeholder="Rechercher un ouvrage..." onkeyup="searchBook()" />
+            <input type="number" id="codeAuteur" placeholder="Code Auteur" onkeyup="searchBookByAuthor()" />
+        </nav>
+    
+        <section id="main">
+            <div id="resultats_auteurs"></div>
+            <div id="resultats_ouvrages"></div>
+            <div id="resultats_ouvrages_auteur"></div>
+        </section>
+    </div>
+
+    <script>
+
+        fetch('compteur.php')
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('visites').textContent = data;
+            })
+            .catch(error => console.error("Erreur lors du chargement du compteur :", error));
+
+       
+        function searchAuthor() {
+            const recherche = document.getElementById('rechercheAuteur').value.trim();
+
+            if (recherche === "") {
+                document.getElementById('resultats_auteurs').innerHTML = "";
+                document.getElementById('resultats_ouvrages_auteur').innerHTML = ""; 
+                return;
+            }
+
+            fetch(`recherche_auteur.php?recherche=${encodeURIComponent(recherche)}`)
+                .then(response => response.json()) 
+                .then(data => {
+                    let html = "<ol>";
+                    data.forEach(auteur => {
+                        html += `<li><a href="#" onclick="searchBooksByAuthor(${auteur.code}); return false;">${auteur.nom} ${auteur.prenom}</a></li>`;
+                    });
+                    html += "</ol>";
+                    document.getElementById('resultats_auteurs').innerHTML = html;
+                })
+                .catch(error => console.error(" Erreur AJAX :", error));
+        }
+
+
+        function searchBook() {
+            const recherche = document.getElementById('rechercheOuvrage').value.trim();
+
+            if (recherche === "") {
+                document.getElementById('resultats_ouvrages').innerHTML = "<p>Entrez un mot-clé.</p>";
+                return;
+            }
+
+            fetch(`recherche_oeuvre.php?recherche=${encodeURIComponent(recherche)}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Ouvrages reçus :", data); 
+
+                    let html = "<ol>";
+                    data.forEach(ouvrage => {
+                        html += `<li><em>${ouvrage.nom}</em> (Parution : ${ouvrage.parution})<ul>`;
+                        if (ouvrage.exemplaires.length > 0) {
+                            ouvrage.exemplaires.forEach(exemplaire => {
+                                html += `<li>${exemplaire.nom}, ${exemplaire.prix}€</li>`;
+                            });
+                        } else {
+                            html += `<li>Pas d'exemplaires disponibles</li>`;
+                        }
+                        html += "</ul></li>";
+                    });
+                    html += "</ol>";
+
+                    document.getElementById('resultats_ouvrages').innerHTML = html;
+                })
+                .catch(error => console.error("Erreur lors de la recherche d'ouvrage :", error));
+        }
+
+
+        function searchBookByAuthor() {
+            const codeAuteur = document.getElementById('codeAuteur').value;
+
+            if (codeAuteur.length > 0) {
+                fetch(`recherche_ouvrage_auteur.php?code_auteur=${encodeURIComponent(codeAuteur)}`)
+                    .then(response => response.text())
+                    .then(data => {
+                        document.getElementById('resultats_ouvrages_auteur').innerHTML = data;
+                    })
+                    .catch(error => console.error("Erreur lors de la recherche d'ouvrages par auteur :", error));
+            } else {
+                document.getElementById('resultats_ouvrages_auteur').innerHTML = "<p>Entrez un code auteur.</p>";
+            }
+        }
+
+        function searchBooksByAuthor(code) {
+            console.log("Recherche d'ouvrages pour l'auteur ID :", code);
+
+            fetch(`recherche_ouvrage_auteur.php?code_auteur=${code}`)
+                .then(response => response.json())  // S'assurer que la réponse est bien en JSON
+                .then(data => {
+                    console.log("Ouvrages reçus :", data);  // Debugging
+
+                    let html = "<ol>";
+                    if (data.length > 0) {
+                        data.forEach(ouvrage => {
+                            html += `<li><em>${ouvrage.titre}</em> (Parution : ${ouvrage.parution})</li>`;
+                        });
+                    } else {
+                        html += "<li>Aucun ouvrage trouvé pour cet auteur.</li>";
+                    }
+                    html += "</ol>";
+
+                    document.getElementById('resultats_ouvrages_auteur').innerHTML = html;
+                })
+                .catch(error => console.error("Erreur lors de la recherche d'ouvrages :", error));
+        }
+
+    </script>
+</body>
+</html>
